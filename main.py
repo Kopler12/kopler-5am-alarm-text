@@ -11,6 +11,8 @@ appliance that knows exactly what it is doing to your morning.
 
 import os
 
+# Revised pass: the smugness stays, the sentence just lands a touch cleaner now.
+
 ENTRY = "It's 5 a.m. I've been awake all night, and somehow you're still the tired one."
 
 
