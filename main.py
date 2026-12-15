@@ -1,30 +1,37 @@
 #!/usr/bin/env python3
-"""The 5 A.M. Alarm Clock Text-Off.
+"""A pocket-sized dawn messenger.
 
-Writes the alarm clock's one-line 5 a.m. text to /output/entry.txt.
-Deterministic, no network, reads nothing outside the repo.
-
-The joke: the clock pulled the all-nighter, yet its owner — who got to
-sleep — is somehow still the tired one. A cheerful, faintly smug
-appliance that knows exactly what it is doing to your morning.
+Running this file drops one short note into /output/entry.txt.
+The note is fixed on purpose: the competition judges a single line,
+so there is no randomness, no clock reading, and no network call.
 """
 
-import os
+from pathlib import Path
 
-# Revised pass: the smugness stays, the sentence just lands a touch cleaner now.
+# The clock did the night shift; its owner still lost the sleep contest.
+NOTE = "It's 5 a.m. I've been awake all night, and somehow you're still the tired one."
+DESTINATION = Path("/output/entry.txt")
+MAX_CHARS = 140
 
-ENTRY = "It's 5 a.m. I've been awake all night, and somehow you're still the tired one."
+
+def sanity_check(text: str) -> None:
+    """Refuse anything the gate would throw out."""
+    if not text.strip():
+        raise ValueError("blank note")
+    if len(text) > MAX_CHARS:
+        raise ValueError("note runs past the character cap")
+    if "\n" in text:
+        raise ValueError("note must stay on one line")
+    if not text.endswith("."):
+        raise ValueError("note needs its closing period")
 
 
-def main() -> None:
-    # Gate: UTF-8 text, 1-140 characters, a single line, ending with a period.
-    assert 1 <= len(ENTRY) <= 140, "entry must be 1-140 characters"
-    assert "\n" not in ENTRY and ENTRY.strip(), "entry must be a single non-blank line"
-    assert ENTRY.endswith("."), "entry must end with a period"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY + "\n")
+def deliver() -> None:
+    # Validate before touching disk, so a bad edit fails loudly at home.
+    sanity_check(NOTE)
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    DESTINATION.write_text(NOTE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    deliver()
